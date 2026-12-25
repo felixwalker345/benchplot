@@ -174,6 +174,6 @@ MODES.compare = {
     let m = plotSentence(desc, opt);
     if (paired && res.pairs[0]) m = `Values from each subject are shown, joined by lines (n = ${res.pairs[0].npairs} pairs); horizontal bars show group means. `;
     m += testSentence(names, res, test, o.comp) + (res.pairs.length ? STAR_KEY : '');
-    return { svg, warn: warn || res.warn, head: res.omni ? `${res.omni.name}: ${res.omni.txt}` : '', html: descTable(names, desc) + pairTable(names, res, diffLabel), methods: m, fname: o.ylab };
+    return { svg, warn: warn || res.warn, head: res.omni ? `${res.omni.name}: ${res.omni.txt}` : res.pairs[0] ? `${GROUP_TESTS.find(t => t[0] === test)[1].split(' (')[0]}: ${S.fmtP(res.pairs[0].p)}` : '', html: descTable(names, desc) + pairTable(names, res, diffLabel), methods: m, fname: o.ylab };
   }
 };
