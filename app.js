@@ -61,47 +61,40 @@ function layoutTable(m) {
   return `<table>${head.length ? `<tr>${head.slice(0, nc).map(h => `<th>${cell(h)}</th>`).join('')}${more ? '<th>…</th>' : ''}</tr>` : ''}${rows.slice(0, 3).map(r => `<tr>${[...Array(nc).keys()].map(j => `<td>${cell(r[j])}</td>`).join('')}${more ? '<td>…</td>' : ''}</tr>`).join('')}</table>`;
 }
 
-/* ---------- start screen ---------- */
-let sel = null;
+/* ---------- start screen: gallery ---------- */
+const SHORT = { 'Compare groups': 'Groups', 'Relationships': 'Relationships', 'Survival, diagnostics, meta-analysis': 'Clinical', 'Lab assays': 'Assays', 'Genes and omics': 'Omics', 'Sequences, genomes, trees': 'Genomes', 'Sets': 'Sets' };
+let chip = 'all', galBuilt = false;
+const thumbOf = k => exampleOut(k).svg.replace(/ width="\d+" height="\d+"/, '');
 function buildHome() {
-  $('catList').innerHTML = GOALS.map(([g, ks]) => `<div class="cat-grp"><div class="cat-g">${esc(g)}</div>${ks.filter(k => MODES[k]).map(k => `<button type="button" class="cat-i" role="option" data-k="${k}">${esc(MODES[k].name)}<small>${esc(MODES[k].about || '')}</small></button>`).join('')}</div>`).join('') + '<p class="cat-none" id="catNone" hidden>No figure matches. Try a test, an assay or a word such as “survival”.</p>';
-  $('q').value = '';
-  select(MODES[state.mode] ? state.mode : 'compare');
+  if (!galBuilt) {
+    galBuilt = true;
+    $('chips').innerHTML = `<button type="button" class="chip" role="tab" data-c="all">All</button>` + GOALS.map(([g], i) => `<button type="button" class="chip" role="tab" data-c="${i}">${esc(SHORT[g] || g)}</button>`).join('');
+    $('galBody').innerHTML = `<div class="grid">${GOALS.map(([g, ks], i) => ks.filter(k => MODES[k]).map(k => `<a class="fig-t" href="#/make/${k}" data-k="${k}" data-c="${i}" title="${esc(MODES[k].about || '')}"><span class="im"><div data-th="${k}"></div></span><span class="nm">${esc(MODES[k].name)}</span></a>`).join('')).join('')}</div>`;
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); setTimeout(() => { en.target.innerHTML = thumbOf(en.target.dataset.th); }, 0); } }), { rootMargin: '400px' }) : null;
+    document.querySelectorAll('[data-th]').forEach(el => io ? io.observe(el) : (el.innerHTML = thumbOf(el.dataset.th)));
+  }
+  $('q').value = ''; setChip(chip);
   const st = state.modes[state.mode], m = MODES[state.mode];
   const mine = m && st && st.data && st.data.trim() && !m.examples.some((e, i) => exampleText(m, i).trim() === st.data.trim());
   $('resume').hidden = !mine;
-  if (mine) $('resume').innerHTML = `Continue where you left off: <a href="#/make/${state.mode}">${esc(m.name)}, with your data</a>`;
+  if (mine) { $('resume').href = '#/make/' + state.mode; let sv = ''; try { sv = scopeIds(m.render(st.data, { ...baseOpts(m), ...(st.o || {}) }, () => { }).svg || '', 'rs_').replace(/ width="\d+" height="\d+"/, ''); } catch (e) { } $('resume').innerHTML = `<span class="rt">${sv}</span><span><b>Continue: ${esc(m.name)}</b>Your data is still here</span>`; }
 }
-function select(k) {
-  sel = k; const m = MODES[k];
-  document.querySelectorAll('.cat-i').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
-  if (innerWidth <= 860) return;
-  const ex = exampleOut(k);
-  $('pvName').textContent = m.name; $('pvAbout').textContent = m.about || '';
-  $('pvFig').innerHTML = ex.svg; $('pvLegend').innerHTML = `<b>Example.</b> ${esc(ex.methods)}`;
-  $('pvLayout').innerHTML = `<p style="margin:0 0 6px">${esc(m.hint)}</p>${layoutTable(m)}`;
-  const an = m.controls.filter(c => ANALYSIS.has(c.id) && c.type === 'select');
-  $('pvAn').innerHTML = an.length ? an.map(c => `${esc(c.label)}: ${esc(c.options.map(o => o[1]).join('; '))}`).join('<br>') : 'Fixed for this figure.';
-  $('pvMine').href = `#/make/${k}/new`; $('pvEx').href = `#/make/${k}/example`;
+function setChip(c) {
+  chip = c;
+  document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-selected', b.dataset.c === String(c)));
+  filter();
 }
-$('catList').addEventListener('click', e => { const b = e.target.closest('.cat-i'); if (!b) return; if (innerWidth <= 860) location.hash = '#/make/' + b.dataset.k; else select(b.dataset.k); });
-$('catList').addEventListener('dblclick', e => { const b = e.target.closest('.cat-i'); if (b) location.hash = '#/make/' + b.dataset.k; });
-$('catList').addEventListener('keydown', e => {
-  const items = [...document.querySelectorAll('.cat-i')].filter(b => !b.hidden && !b.parentElement.hidden), i = items.findIndex(b => b.dataset.k === sel);
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = items[Math.max(0, Math.min(items.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { select(n.dataset.k); n.focus(); } }
-  if (e.key === 'Enter' && sel) { e.preventDefault(); location.hash = '#/make/' + sel; }
-});
-$('q').addEventListener('input', () => {
-  const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean); let first = null;
-  document.querySelectorAll('.cat-grp').forEach(g => {
-    let n = 0;
-    g.querySelectorAll('.cat-i').forEach(b => { const m = MODES[b.dataset.k], hay = (m.name + ' ' + (m.about || '') + ' ' + (m.words || '')).toLowerCase(), ok = words.every(w => hay.includes(w)); b.hidden = !ok; if (ok) { n++; first = first || b.dataset.k; } });
-    g.hidden = !n;
+function filter() {
+  const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
+  document.querySelectorAll('.fig-t').forEach(t => {
+    const m = MODES[t.dataset.k], hay = (m.name + ' ' + (m.about || '') + ' ' + (m.words || '')).toLowerCase();
+    const ok = words.length ? words.every(w => hay.includes(w)) : chip === 'all' || t.dataset.c === String(chip);
+    t.hidden = !ok; if (ok) any = true;
   });
-  $('catNone').hidden = !!first;
-  if (first && words.length) select(first);
-});
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && sel) location.hash = '#/make/' + sel; if (e.key === 'ArrowDown') { e.preventDefault(); document.querySelector(`.cat-i[data-k="${sel}"]`)?.focus(); } });
+  $('catNone').hidden = any;
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $('q').value = ''; setChip(b.dataset.c === 'all' ? 'all' : +b.dataset.c); });
+$('q').addEventListener('input', () => { if ($('q').value.trim()) document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-selected', 'false')); else setChip(chip); filter(); });
 
 /* ---------- data sheet ---------- */
 const MAXROWS = 300;
@@ -187,12 +180,13 @@ function tab(t) {
   $('v-make').classList.toggle('showfig', t === 'fig');
 }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
+$('mini').addEventListener('click', () => tab('fig'));
 
 function build(key, start) {
   mode = MODES[key]; state.mode = key;
   document.title = `${mode.name} – Benchplot`;
   $('crumbs').innerHTML = `<a class="home" href="#/">New figure</a><span class="sep">/</span><b>${esc(mode.name)}</b>`;
-  $('hint').textContent = mode.hint;
+  $('hint').textContent = mode.hint; $('lay').innerHTML = layoutTable(mode);
   $('exs').innerHTML = 'Example data: ' + mode.examples.map((e, i) => `<button type="button" data-ex="${i}">${esc(e.label)}</button>`).join('');
   const an = mode.controls.filter(c => ANALYSIS.has(c.id) && c.type !== 'text'), lab = mode.controls.filter(c => c.type === 'text'), look = mode.controls.filter(c => !an.includes(c) && !lab.includes(c));
   $('ctlAn').innerHTML = an.map(ctrlHtml).join('') || '<p class="nothing full">This figure has no analysis options.</p>';
@@ -224,7 +218,7 @@ function run() {
   try { out = text.trim() ? mode.render(text, readOpts(), setCtl) : {}; }
   catch (e) { console.error(e); out = { warn: 'Part of this data couldn’t be read. Check it against the layout described above the sheet.' }; }
   cur = out.svg || '';
-  $('fig').innerHTML = cur || (text.trim() ? '' : `<div class="empty"><p>Paste or type your data into the sheet, or open a file. This figure needs this layout, with names in the first row:</p>${layoutTable(mode)}</div>`);
+  $('fig').innerHTML = cur || (text.trim() ? '' : `<div class="empty"><p>Paste your data into the sheet, or open a file. It should be laid out like this:</p>${layoutTable(mode)}</div>`);
   const sv = $('fig').querySelector('svg'), vw = sv ? +sv.getAttribute('viewBox').split(' ')[2] : 0;
   if (sv) sv.style.minWidth = vw > 1000 ? Math.min(vw, 1200) * .5 + 'px' : '';
   requestAnimationFrame(() => { $('wide').hidden = !(sv && $('fig').scrollWidth > $('fig').clientWidth + 4); });
@@ -235,6 +229,7 @@ function run() {
   $('tables').innerHTML = (out.html || '').split('</table>').filter(x => x.trim()).map(t => `<div class="scroll">${t}</table></div>`).join('');
   $('statsBox').hidden = !out.html;
   $('exNote').hidden = !(cur && isExample());
+  $('mini').hidden = !cur; if (cur && innerWidth <= 860) $('miniIm').innerHTML = scopeIds(cur, 'mn_').replace(/ width="\d+" height="\d+"/, '');
   let rd = '';
   if (text.trim() && !isRawText(text)) { const { head, rows } = parseTable(text); rd = `${rows.length} row${rows.length === 1 ? '' : 's'} of data${head.length ? `, ${head.length} named column${head.length === 1 ? '' : 's'}` : ', and no column names in the first row'}.`; }
   $('read').textContent = rd; $('read').className = 'read' + (text.trim() && !cur ? ' bad' : '');

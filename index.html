@@ -173,6 +173,52 @@ figure#fig{margin:0;overflow-x:auto}
 .prose h2{font-size:16px;margin:26px 0 4px}
 .prose p{margin:0 0 10px}
 
+
+/* ---------- start screen: a gallery of the figures themselves ---------- */
+.gal{max-width:1280px;margin:0 auto;padding:18px 24px 80px}
+.gal-top{display:flex;gap:12px;align-items:center;margin:0 0 18px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--paper);font-size:14px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.chip[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gal-top input{width:200px;border-radius:16px;padding:0 14px}
+.resume{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:10px 14px 10px 10px;border-radius:10px;background:var(--well);color:var(--ink);max-width:520px}
+.resume:hover{text-decoration:none;background:#eaecee}
+.resume .rt{width:84px;height:60px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.resume .rt svg{max-width:80px;max-height:56px;width:auto;height:auto}
+.resume span{font-size:14px;color:var(--soft)}.resume b{display:block;color:var(--ink);font-size:15px}
+.gsec{margin:0 0 30px}
+.gsec h2{font-size:20px;font-weight:700;margin:0 0 12px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px}
+.fig-t{display:block;color:var(--ink)}
+.fig-t:hover{text-decoration:none}
+.fig-t .im{aspect-ratio:4/3;background:var(--well);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden;transition:background .15s}
+.fig-t .im>div{background:#fff;border-radius:4px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:6px}
+.fig-t .im svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.fig-t:hover .im{background:#e4e7ea}
+.fig-t .nm{display:block;font-size:14.5px;font-weight:600;margin:8px 2px 0;line-height:1.3}
+.cat-none{color:var(--soft);padding:20px 0}
+.hintd{margin:0 0 10px;font-size:13px}
+.hintd summary{cursor:pointer;color:var(--link)}
+.hintd .hint{margin:6px 0 8px}
+.lay table{border-collapse:collapse;font:12.5px var(--mono)}
+.lay td,.lay th{border:1px solid var(--line);padding:2px 8px;text-align:left;white-space:nowrap}
+.lay th{background:var(--well)}
+.lay pre{font:12px var(--mono);margin:0;white-space:pre-wrap;word-break:break-all}
+@media(max-width:860px){
+  .gal{padding:12px 14px 60px}
+  .gal-top{flex-direction:column-reverse;align-items:stretch;gap:10px}
+  .gal-top input{width:100%}
+  .chips{margin:0 -14px;padding:2px 14px}
+  .grid{grid-template-columns:1fr 1fr;gap:18px 12px}
+  .fig-t .im{padding:8px;border-radius:8px}
+  .gsec h2{font-size:18px}
+  .resume{max-width:none}
+}
+
+/* small figure under the sheet, phone only */
+.mini{display:none}
+@media(max-width:860px){.mini{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;margin:18px 0 0;padding:10px;border:0;border-radius:10px;background:var(--well);cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}.mini-im{background:#fff;border-radius:6px;padding:8px;display:flex;justify-content:center}.mini-im svg{max-width:100%;max-height:220px;width:auto;height:auto}}
 /* ---------- phone ---------- */
 @media(max-width:860px){
   .top{padding:0 12px;gap:10px}
@@ -194,7 +240,7 @@ figure#fig{margin:0;overflow-x:auto}
   .work.showfig .stage{display:block;flex:1;padding:10px 8px 40px}
   .sheetpg{padding:16px 14px}
   .exnote{margin:-6px -4px 12px}
-  .sheetwrap{max-height:calc(100dvh - 250px)}
+  .sheetwrap{max-height:42dvh}
   textarea#data{height:calc(100dvh - 290px)}
   .form{grid-template-columns:1fr}
   .plist li{grid-template-columns:22px 70px 1fr}
@@ -214,24 +260,14 @@ figure#fig{margin:0;overflow-x:auto}
 </header>
 
 <!-- START: choose a figure -->
-<div id="v-home" class="start" hidden>
-  <aside class="cat">
-    <div class="cat-h">
-      <h1>New figure</h1>
-      <input type="search" id="q" placeholder="Search: t-test, IC50, survival…" aria-label="Search figure types" autocomplete="off">
-    </div>
-    <div class="cat-l" id="catList" role="listbox" aria-label="Figure types"></div>
-  </aside>
-  <section class="pv" id="pv" aria-live="polite">
-    <div class="pv-in">
-      <div class="resume" id="resume" hidden></div>
-      <h2 id="pvName"></h2>
-      <p class="about" id="pvAbout"></p>
-      <div class="pv-act"><a class="b go" id="pvMine" href="#">Use my data</a><a class="b" id="pvEx" href="#">Open the example</a></div>
-      <div class="pv-fig"><div id="pvFig"></div><p class="legend" id="pvLegend"></p></div>
-      <dl class="pv-spec"><dt>Data layout</dt><dd id="pvLayout"></dd><dt>Analysis</dt><dd id="pvAn"></dd></dl>
-    </div>
-  </section>
+<div id="v-home" class="gal" hidden>
+  <div class="gal-top">
+    <div class="chips" id="chips" role="tablist" aria-label="Kind of figure"></div>
+    <input type="search" id="q" placeholder="Search" aria-label="Search figure types" autocomplete="off">
+  </div>
+  <a class="resume" id="resume" hidden></a>
+  <div id="galBody"></div>
+  <p class="cat-none" id="catNone" hidden>No figure matches that search.</p>
 </div>
 
 <!-- FIGURE PAGE -->
@@ -252,11 +288,12 @@ figure#fig{margin:0;overflow-x:auto}
         <input type="file" id="file" accept=".csv,.xlsx,.xls,.tsv,.txt,.tab,.fa,.fasta,.fas,.aln,.nwk,.newick,.tre,.tree,text/plain,text/csv" hidden>
       </div>
       <label class="sheetsel" id="sheetWrap" hidden>Workbook sheet <select id="sheet"></select></label>
-      <p class="hint" id="hint"></p>
+      <details class="hintd"><summary>What should my data look like?</summary><p class="hint" id="hint"></p><div class="lay" id="lay"></div></details>
       <div id="sheetBox"><div class="sheetwrap"><table class="sh" id="sh"></table></div><p class="more" id="more" hidden></p></div>
       <textarea id="data" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Data as text" hidden></textarea>
       <p class="read" id="read" role="status"></p>
       <div class="exs" id="exs"></div>
+      <button type="button" class="mini" id="mini" hidden><span class="mini-im" id="miniIm"></span><span>See the figure</span></button>
     </div>
     <div class="pane" id="p-an" hidden><p class="paneh">Statistics</p><div class="form" id="ctlAn"></div></div>
     <div class="pane" id="p-fmt" hidden><p class="paneh">Labels</p><div class="form" id="ctlLab"></div><div class="panesub"><p class="paneh">Appearance</p><div class="form" id="ctlLook"></div></div></div>
