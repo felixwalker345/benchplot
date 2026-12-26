@@ -10,28 +10,36 @@ const assayCtrls = extra => [{ id: 'kind', label: 'Test', type: 'select', full: 
 /* ---------- qPCR ---------- */
 MODES.qpcr = {
   name: 'qPCR fold change (ΔΔCt)', group: 'Lab assays',
-  hint: 'Three columns: group, target gene Ct, reference gene Ct. One row per biological replicate (average technical replicates first). The first group listed is the control.',
-  examples: [{ label: 'IL6 after LPS', set: { kind: 'para' }, data: EXAMPLES.qpcr }],
-  controls: assayCtrls([{ id: 'ylab', label: 'Y-axis label', type: 'text', ph: 'Relative expression (fold change)', full: true }]),
+  hint: 'Columns: group, target gene Ct, then one or more reference gene Ct columns. One row per biological replicate (average technical replicates first). The first group listed is the control. Enter primer efficiencies under Analysis if they are not close to 100%.',
+  examples: [{ label: 'IL6 after LPS', set: { kind: 'para' }, data: EXAMPLES.qpcr }, { label: 'Two reference genes, measured efficiencies', set: { kind: 'para', efft: '94', effr: '98, 101' }, data: EXAMPLES.qpcr2 }],
+  controls: assayCtrls([{ id: 'efft', label: 'Target primer efficiency (%)', type: 'text', ph: '100' }, { id: 'effr', label: 'Reference efficiencies (%)', type: 'text', ph: '100, or one per reference gene' }, { id: 'ylab', label: 'Y-axis label', type: 'text', ph: 'Relative expression (fold change)', full: true }]),
   render(text, o, set) {
     const { head, order, by } = labelledRows(text);
     if (!order.length) return { warn: 'Paste some data to begin.' };
-    const tg = stripUnit(head[1] || 'Target').replace(/\s*Ct$/i, '') || 'target', rf = stripUnit(head[2] || 'Reference').replace(/\s*Ct$/i, '') || 'reference';
-    const groups = order.map(name => { const d = by[name].filter(r => r[0] != null && r[1] != null).map(r => r[0] - r[1]); return { name, dct: d }; });
-    if (groups.some(g => !g.dct.length)) return { warn: 'Every group needs at least one row with both Ct values.' };
+    const gene = h => stripUnit(h || '').replace(/\s*Ct$/i, '');
+    const tg = gene(head[1]) || 'target', nRef = Math.max(1, head.length - 2), refs = [...Array(nRef).keys()].map(j => gene(head[j + 2]) || 'reference ' + (j + 1));
+    // efficiencies in %, 100 = perfect doubling; one value for all reference genes or one each
+    const pct = (t, n) => { const v = String(t || '').split(/[,;\s]+/).filter(Boolean).map(Number); return [...Array(n).keys()].map(j => v.length ? (v[Math.min(j, v.length - 1)]) : 100); };
+    const Et = pct(o.efft, 1)[0], Er = pct(o.effr, nRef);
+    if (![Et, ...Er].every(e => e > 50 && e <= 150)) return { warn: 'Primer efficiencies should be percentages between 50 and 150, such as 95.' };
+    const lt = Math.log2(1 + Et / 100), lr = Er.map(e => Math.log2(1 + e / 100)), plain = Et === 100 && Er.every(e => e === 100);
+    // efficiency-weighted ΔCt in log2 units: target minus the mean of the reference genes (their geometric mean quantity)
+    const groups = order.map(name => { const d = by[name].filter(r => r[0] != null && r.slice(1, 1 + nRef).every(v => v != null)).map(r => r[0] * lt - S.mean(r.slice(1, 1 + nRef).map((c, j) => c * lr[j]))); return { name, dct: d }; });
+    if (groups.some(g => !g.dct.length)) return { warn: 'Every group needs at least one row with the target and every reference Ct.' };
+    const rf = refs.length > 1 ? `the geometric mean of ${refs.slice(0, -1).join(', ')} and ${refs[refs.length - 1]}` : refs[0];
     const base = S.mean(groups[0].dct);
     groups.forEach(g => { g.vals = g.dct.map(d => 2 ** -(d - base)); g.raw = g.vals; });
     set('comp', o.comp, groups.length < 3);
     const test = pickTest(o.kind, groups.length), res = groups.length > 1 ? compareStats(groups, test, o.comp, g => g.dct) : { pairs: [], warn: 'Add a second group to compare.' };
     res.pairs.forEach(p => { p.diff = S.mean(groups[p.j].dct) - S.mean(groups[p.i].dct); });
     const desc = groups.map(g => S.describe(g.vals)), names = order, ylab = o.ylab || `Relative ${tg} expression`;
-    const svg = groupFig(groups, desc, res.pairs, { ...o, ylab, refLine: 1 });
+    const svg = groupFig(groups, desc, res.pairs, { ...o, ylab, refLine: 1, np: NONPAR(test) });
     const html = table(['Group', 'n', 'Mean ΔCt', 'SD ΔCt', 'ΔΔCt', 'Fold change', '95% CI'], groups.map(g => {
       const d = S.describe(g.dct), dd = d.mean - base, h = d.n > 1 ? d.ci : NaN;
       return [g.name, d.n, f3(d.mean), f3(d.sd), f3(dd), f3(2 ** -dd), isFinite(h) ? `${f3(2 ** -(dd + h))} to ${f3(2 ** -(dd - h))}` : '–'];
     })) + pairTable(names, res, 'ΔCt difference');
     const ns = desc.map(d => d.n), nTxt = ns.every(v => v === ns[0]) ? `n = ${ns[0]} per group` : `n = ${ns.join(', ')}`;
-    let m = `Relative ${tg} expression was calculated with the 2^−ΔΔCt method, normalised to ${rf} and expressed relative to the mean of ${names[0]} (${nTxt}). ${o.style === 'box' ? 'Boxes show the median and interquartile range of' : o.style === 'violin' ? 'Violins show the distribution, median and interquartile range of' : `${o.style === 'dot' ? 'Lines' : 'Bars'} show ${ERR_TXT[o.err]} of`} per-replicate fold changes, with individual values. Statistics were performed on ΔCt values. `;
+    let m = `Relative ${tg} expression was calculated with ${plain ? 'the 2^−ΔΔCt method' : `the efficiency-corrected (Pfaffl) method, using primer efficiencies of ${Et}% for ${tg} and ${Er.map((e, j) => `${e}% for ${refs[j]}`).join(', ')}`}, normalised to ${rf} and expressed relative to the mean of ${names[0]} (${nTxt}). ${o.style === 'box' ? 'Boxes show the median and interquartile range of' : o.style === 'violin' ? 'Violins show the distribution, median and interquartile range of' : `${o.style === 'dot' ? 'Lines' : 'Bars'} show ${ERR_TXT[o.err]} of`} per-replicate fold changes, with individual values. Statistics were performed on ${plain ? 'ΔCt values' : 'efficiency-corrected ΔCt values (log2 units)'}. `;
     m += testSentence(names, res, test, o.comp) + (res.pairs.length ? STAR_KEY : '');
     return { svg, warn: res.warn, head: res.omni ? `${res.omni.name} on ΔCt: ${res.omni.txt}` : '', html, methods: m, fname: `${tg} qPCR` };
   }
@@ -54,8 +62,8 @@ MODES.wb = {
     set('comp', o.comp, groups.length < 3);
     const test = pickTest(o.kind, groups.length), res = groups.length > 1 ? compareStats(groups, test, o.comp) : { pairs: [], warn: 'Add a second group to compare.' };
     const desc = groups.map(g => S.describe(g.vals)), names = order, ylab = o.ylab || `${tg} / ${lc} (relative)`;
-    const svg = groupFig(groups, desc, res.pairs, { ...o, ylab, refLine: 1 });
-    const m = `Band intensities of ${tg} were normalised to ${lc} in the same lane and expressed relative to the mean of ${names[0]}. ` + plotSentence(desc, o) + testSentence(names, res, test, o.comp) + (res.pairs.length ? STAR_KEY : '');
+    const svg = groupFig(groups, desc, res.pairs, { ...o, ylab, refLine: 1, np: NONPAR(test) });
+    const m = `Band intensities of ${tg} were normalised to ${lc} in the same lane and expressed relative to the mean of ${names[0]}. ` + plotSentence(desc, { ...o, np: NONPAR(test) }) + testSentence(names, res, test, o.comp) + (res.pairs.length ? STAR_KEY : '');
     return { svg, warn: res.warn, head: res.omni ? `${res.omni.name}: ${res.omni.txt}` : '', html: descTable(names, desc) + pairTable(names, res, NONPAR(test) ? 'Median difference' : 'Mean difference'), methods: m, fname: `${tg} western blot` };
   }
 };
@@ -137,12 +145,25 @@ function fitDR(lx, y, fixed) {
   const yb = S.mean(y); r.r2 = 1 - r.rss / y.reduce((s, v) => s + (v - yb) ** 2, 0); r.p = p; r.mv = mv;
   return r;
 }
+/* extra sum-of-squares F test: one shared log IC50 (other parameters separate) against separate fits */
+function comparePotency(A, B, fixed) {
+  const xs = A.lx.map(x => [x, 0]).concat(B.lx.map(x => [x, 1])), ys = A.y.concat(B.y), a = A.fit.p, b = B.fit.p;
+  let r;
+  if (fixed) r = fitLM((X, q) => fDR(X[0], [100, 0, q[0], X[1] ? q[2] : q[1]]), xs, ys, [(a[2] + b[2]) / 2, a[3], b[3]]);
+  else r = fitLM((X, q) => X[1] ? fDR(X[0], [q[3], q[4], q[0], q[5]]) : fDR(X[0], [q[1], q[2], q[0], q[6]]), xs, ys, [(a[2] + b[2]) / 2, a[0], a[1], b[0], b[1], b[3], a[3]]);
+  const rssSep = A.fit.rss + B.fit.rss, kSep = fixed ? 4 : 8, d2 = ys.length - kSep;
+  if (!r.ok || d2 < 1 || !(rssSep > 0)) return null;
+  const F = Math.max(0, (r.rss - rssSep) / 1) / (rssSep / d2);
+  return { F, d1: 1, d2, p: S.fUpper(F, 1, d2) };
+}
 MODES.dose = {
   name: 'Dose–response (IC50 / EC50)', group: 'Lab assays',
   hint: 'First column: concentration. Then one column per compound with its response (for example % viability). Repeat a concentration on several rows for replicates. Zero (vehicle) rows are left off the log axis and the fit.',
   examples: [{ label: 'Cell viability, two drugs', set: { fixed: 'free', show: 'mean' }, data: EXAMPLES.dose }],
   controls: [
     { id: 'fixed', label: 'Curve', type: 'select', options: [['free', 'Fit top and bottom'], ['fix', 'Fix top at 100 and bottom at 0']] },
+    { id: 'fitm', label: 'Fit to', type: 'select', options: [['all', 'Every replicate'], ['mean', 'Mean of each concentration']] },
+    { id: 'cmp', label: 'Compare potency', type: 'select', options: [['first', 'Each compound with the first'], ['all', 'All pairs'], ['none', 'No comparison']] },
     { id: 'show', label: 'Points', type: 'select', options: [['mean', 'Mean ± SEM'], ['all', 'Every replicate']] },
     PAL_CTRL,
     { id: 'xlab', label: 'X-axis label', type: 'text', ph: 'From the first row', full: true },
@@ -155,8 +176,10 @@ MODES.dose = {
     const zeros = conc.raw.filter(v => v === 0).length;
     const series = cmp.map(c => { const lx = [], y = []; c.raw.forEach((v, i) => { const x = conc.raw[i]; if (v != null && x > 0) { lx.push(Math.log10(x)); y.push(v); } }); return { name: c.name, lx, y }; });
     if (series.some(sr => new Set(sr.lx).size < 4)) return { warn: 'Each compound needs at least four concentrations above zero.' };
-    series.forEach(sr => { sr.fit = fitDR(sr.lx, sr.y, o.fixed === 'fix'); });
-    const allLx = series.flatMap(sr => sr.lx), allY = series.flatMap(sr => sr.y);
+    // fit to every replicate, or to the mean at each concentration when replicate wells are not independent samples
+    series.forEach(sr => { sr.allLx = sr.lx; sr.allY = sr.y; if (o.fitm === 'mean') { const mv = meansBy(sr.lx, sr.y); sr.lx = mv.map(m => m.x); sr.y = mv.map(m => m.mean); } });
+    series.forEach(sr => { sr.fit = fitDR(sr.lx, sr.y, o.fixed === 'fix'); if (o.fitm === 'mean') sr.fit.mv = meansBy(sr.allLx, sr.allY); });
+    const allLx = series.flatMap(sr => sr.allLx), allY = series.flatMap(sr => sr.allY);
     const pal = PALS[o.pal] || PALS.muted, col = k => pal[(k + 1) % pal.length], fs = 17;
     const labW = Math.min(190, 40 + Math.max(...series.map(sr => sr.name.length)) * 8.5);
     const W = 600 + labW, mL = 86, mR = labW, mT = 30, PH = 360, mB = 70, H = mT + PH + mB;
@@ -170,7 +193,7 @@ MODES.dose = {
       const c = col(k), p = sr.fit.p; let path = '';
       for (let q = 0; q <= 140; q++) { const l = la + (lb - la) * q / 140; path += `${q ? 'L' : 'M'}${X(l).toFixed(1)},${cy(fDR(l, p)).toFixed(1)}`; }
       s += `<path d="${path}" fill="none" stroke="${c}" stroke-width="2.4"/>`;
-      if (o.show === 'all') sr.lx.forEach((l, i) => { s += `<circle cx="${X(l).toFixed(1)}" cy="${Y(sr.y[i]).toFixed(1)}" r="4.6" fill="${c}" fill-opacity=".85" stroke="#fff" stroke-width="1"/>`; });
+      if (o.show === 'all') sr.allLx.forEach((l, i) => { s += `<circle cx="${X(l).toFixed(1)}" cy="${Y(sr.allY[i]).toFixed(1)}" r="4.6" fill="${c}" fill-opacity=".85" stroke="#fff" stroke-width="1"/>`; });
       else sr.fit.mv.forEach(m => { const x = X(m.x); if (m.n > 1) s += `<path d="M${x},${Y(m.mean - m.sem)} V${Y(m.mean + m.sem)} M${x - 5},${Y(m.mean - m.sem)} H${x + 5} M${x - 5},${Y(m.mean + m.sem)} H${x + 5}" stroke="${c}" stroke-width="1.6"/>`; s += `<circle cx="${x.toFixed(1)}" cy="${Y(m.mean).toFixed(1)}" r="5.4" fill="${c}" stroke="#fff" stroke-width="1.2"/>`; });
       ends.push({ y: cy(fDR(lb, p)), name: sr.name, c });
     });
@@ -183,9 +206,17 @@ MODES.dose = {
       sr.lab = dec ? 'IC50' : 'EC50'; sr.val = 10 ** p[2]; sr.ci = ci;
       return [sr.name, `${sr.lab} ${f3(sr.val)}${u ? ' ' + u : ''}`, isFinite(ci[0]) ? `${f3(ci[0])} to ${f3(ci[1])}` : '–', f3(p[3]), f3(p[0]), f3(p[1]), f.r2.toFixed(3), sr.y.length];
     });
-    const html = table(['Compound', 'Potency', '95% CI', 'Hill slope', 'Top', 'Bottom', 'R²', 'Points'], rows);
-    const reps = series[0].fit.mv.map(m => m.n), nTxt = reps.every(v => v === reps[0]) ? `n = ${reps[0]} replicates per concentration` : 'replicates per concentration as listed';
+    let html = table(['Compound', 'Potency', '95% CI', 'Hill slope', 'Top', 'Bottom', 'R²', 'Points'], rows);
+    // potency comparison: extra sum-of-squares F test of one shared log IC50/EC50 against separate ones
+    const cmpPairs = [];
+    if (series.length > 1 && o.cmp !== 'none') for (let i = 0; i < series.length; i++) for (let j = i + 1; j < series.length; j++) if (o.cmp === 'all' || i === 0) cmpPairs.push([i, j]);
+    cmpPairs.forEach(pr => { const r = comparePotency(series[pr[0]], series[pr[1]], o.fixed === 'fix'); pr.push(r); });
+    const okPairs = cmpPairs.filter(pr => pr[2]), adj = S.holm(okPairs.map(pr => pr[2].p));
+    okPairs.forEach((pr, q) => { pr[2].padj = okPairs.length > 1 ? adj[q] : pr[2].p; });
+    if (okPairs.length) html += table(['Comparison', 'Potency ratio', 'F', 'df', 'p'].concat(okPairs.length > 1 ? ['Adjusted p'] : [], ['']), okPairs.map(([i, j, r]) => [`${series[j].name} vs ${series[i].name}`, f3(series[j].val / series[i].val), r.F.toFixed(2), `${r.d1}, ${r.d2}`, fp(r.p)].concat(okPairs.length > 1 ? [fp(r.padj)] : [], [S.stars(r.padj)])));
+    const reps = series[0].fit.mv.map(m => m.n), nTxt0 = reps.every(v => v === reps[0]) ? `n = ${reps[0]} replicates per concentration` : 'replicates per concentration as listed', nTxt = nTxt0 + (o.fitm === 'mean' ? '; curves were fitted to the mean at each concentration' : '');
     let m = `Responses were fitted with a four-parameter logistic (variable slope) model against log10 concentration by nonlinear least squares${o.fixed === 'fix' ? ', with top and bottom fixed at 100 and 0' : ''}. ${o.show === 'all' ? 'Points show individual replicates' : 'Points show mean ± SEM'} (${nTxt}). ` + series.map(sr => `${sr.name}: ${sr.lab} = ${f3(sr.val)}${u ? ' ' + u : ''} (95% CI ${f3(sr.ci[0])} to ${f3(sr.ci[1])})`).join('; ') + '. Confidence intervals come from the asymptotic standard error of log ' + series[0].lab + '.';
+    if (okPairs.length) m += ` Potencies were compared with an extra sum-of-squares F test of a shared log ${series[0].lab} against separate values${okPairs.length > 1 ? ', with Holm–Bonferroni correction' : ''} (` + okPairs.map(([i, j, r]) => `${series[j].name} vs ${series[i].name}: F(${r.d1}, ${r.d2}) = ${r.F.toFixed(2)}, ${S.fmtP(r.padj)}`).join('; ') + ').';
     const warn = (zeros ? `${zeros} row${zeros > 1 ? 's' : ''} at zero concentration ${zeros > 1 ? 'were' : 'was'} left out of the fit. ` : '') + series.filter(sr => sr.val < 10 ** Math.min(...sr.lx) || sr.val > 10 ** Math.max(...sr.lx)).map(sr => `${sr.name}'s ${sr.lab} lies outside the tested range, so treat it as an estimate.`).join(' ');
     return { svg, warn, head: series.map(sr => `${sr.name} ${sr.lab} = ${f3(sr.val)}${u ? ' ' + u : ''}`).join(' · '), html, methods: m, fname: 'dose-response' };
   }

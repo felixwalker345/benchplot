@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 
 /* Figure types grouped by what the person wants to show. */
 const GOALS = [
-  ['Compare groups', ['compare', 'twoway', 'counts']],
+  ['Compare groups', ['compare', 'twoway', 'rm', 'counts']],
   ['Relationships', ['corr', 'rsm']],
   ['Survival, diagnostics, meta-analysis', ['km', 'roc', 'forest']],
   ['Lab assays', ['qpcr', 'wb', 'elisa', 'dose', 'mm', 'growth']],
@@ -14,7 +14,7 @@ const GOALS = [
   ['Sets', ['venn']]
 ];
 /* Which select/check controls are analysis choices. Text inputs are labels; the rest is appearance. */
-const ANALYSIS = new Set(['gin', 'test', 'comp', 'within', 'inter', 'kind', 'method', 'model', 'alpha', 'fc', 'by', 'pool', 'yates', 'corr', 'pos', 'link', 'dist', 'crow', 'ccol', 'pre', 'pcs', 'fixed', 'gw', 'bg', 'case', 'win', 'best', 'orient', 'bl', 'err']);
+const ANALYSIS = new Set(['gin', 'rep', 'fitm', 'eff', 'cmp', 'test', 'comp', 'within', 'inter', 'kind', 'method', 'model', 'alpha', 'fc', 'by', 'pool', 'yates', 'corr', 'pos', 'link', 'dist', 'crow', 'ccol', 'pre', 'pcs', 'fixed', 'gw', 'bg', 'case', 'win', 'best', 'orient', 'bl', 'err']);
 
 const KEY = 'resfig2';
 let state = { mode: 'compare', modes: {} };

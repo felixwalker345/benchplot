@@ -413,7 +413,9 @@ figure#fig{margin:0;overflow-x:auto}
     <h2>Saving</h2>
     <p>Save keeps the figure, its data and settings under a name, in this browser. Saved figures appear at the top of New figure.</p>
     <h2>Statistics</h2>
-    <p>Tests and curve fits were checked against SciPy and statsmodels on the example data. The legend states the test, the multiple-comparison correction, what the error bars show and the sample sizes.</p>
+    <p>Tests and curve fits were checked against SciPy and statsmodels, on the example data and on awkward cases such as ties and unequal group sizes. The legend states the test, the multiple-comparison correction, what the error bars show and the sample sizes.</p>
+    <p>After a one-way ANOVA, groups are compared with Tukey’s test, or Dunnett’s test against the first group. Welch’s ANOVA with Games–Howell is there for unequal variances, and Kruskal–Wallis with Dunn’s test for non-parametric data. Non-parametric figures show medians with interquartile ranges. Each comparison comes with a 95% confidence interval and an effect size, and each group with a Shapiro–Wilk normality check.</p>
+    <p>Each data point should be an independent sample, such as one animal or one culture. If you have technical replicates, give each one the same label in the first column and choose “Average rows with the same label” under Analysis, so each sample counts once. For subjects measured at several time points, use Repeated measures. Benchplot does not fit mixed-effects models yet.</p>
     <h2>Downloading for a journal</h2>
     <p>Download lets you set the width to a journal column (85 mm single, 180 mm double) and the printed text size; the figure on screen changes to match. Most journals ask for text of at least 6 to 8 pt.</p>
     <p>SVG and PDF keep text and lines editable in Illustrator, Inkscape or Affinity. PNG and TIFF are images at 300 or 600 dpi; TIFF is what many journals ask for at submission.</p>
@@ -423,6 +425,7 @@ figure#fig{margin:0;overflow-x:auto}
 </div>
 
 <script src="stats.js"></script>
+<script src="stats2.js"></script>
 <script src="common.js"></script>
 <script src="examples.js"></script>
 <script src="groups.js"></script>
@@ -430,6 +433,7 @@ figure#fig{margin:0;overflow-x:auto}
 <script src="assays.js"></script>
 <script src="research.js"></script>
 <script src="twoway.js"></script>
+<script src="repeated.js"></script>
 <script src="omics.js"></script>
 <script src="clinical.js"></script>
 <script src="more.js"></script>
