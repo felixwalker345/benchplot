@@ -14,7 +14,7 @@ const GOALS = [
   ['Sets', ['venn']]
 ];
 /* Which select/check controls are analysis choices. Text inputs are labels; the rest is appearance. */
-const ANALYSIS = new Set(['test', 'comp', 'within', 'inter', 'kind', 'method', 'model', 'alpha', 'fc', 'by', 'pool', 'yates', 'corr', 'pos', 'link', 'dist', 'crow', 'ccol', 'pre', 'pcs', 'fixed', 'gw', 'bg', 'case', 'win', 'best', 'orient', 'bl', 'err']);
+const ANALYSIS = new Set(['gin', 'test', 'comp', 'within', 'inter', 'kind', 'method', 'model', 'alpha', 'fc', 'by', 'pool', 'yates', 'corr', 'pos', 'link', 'dist', 'crow', 'ccol', 'pre', 'pcs', 'fixed', 'gw', 'bg', 'case', 'win', 'best', 'orient', 'bl', 'err']);
 
 const KEY = 'resfig2';
 let state = { mode: 'compare', modes: {} };

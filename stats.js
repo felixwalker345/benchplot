@@ -102,16 +102,18 @@ const S = (() => {
     return { U: U1, p, method };
   }
   function wilcoxon(a, b) {
-    let d = a.map((v, i) => v - b[i]).filter(v => v !== 0); const n = d.length;
+    const n0 = a.length, d = a.map((v, i) => v - b[i]).filter(v => v !== 0), n = d.length;
     const { r, ties } = ranks(d.map(Math.abs));
     const Wp = r.reduce((s, v, i) => s + (d[i] > 0 ? v : 0), 0), Wm = n * (n + 1) / 2 - Wp, W = Math.min(Wp, Wm);
     let p, method;
-    if (n <= 50 && d.length === a.length) {
+    // exact: without ties or zeros up to 50 pairs; with them, the exact distribution of the tied ranks up to 13 pairs
+    if ((n <= 50 && ties === 0 && n === n0) || n0 <= 13) {
       method = 'exact';
-      const max = n * (n + 1) / 2; let dist = new Array(max + 1).fill(0); dist[0] = 1;
-      for (let k = 1; k <= n; k++) for (let s = max; s >= k; s--) dist[s] += dist[s - k];
-      const tot = 2 ** n; let le = 0; for (let s = 0; s <= W; s++) le += dist[s];
-      p = Math.min(1, 2 * le / tot);
+      const r2 = r.map(v => Math.round(v * 2)), T = r2.reduce((s, v) => s + v, 0), W2 = Math.round(W * 2);
+      const dist = new Array(T + 1).fill(0); dist[0] = 1;
+      for (const v of r2) for (let s = T; s >= v; s--) dist[s] += dist[s - v];
+      let le = 0; for (let s = 0; s <= W2; s++) le += dist[s];
+      p = Math.min(1, 2 * le / 2 ** n);
     } else {
       method = 'normal approximation';
       const mu = n * (n + 1) / 4, sd = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - ties / 48);

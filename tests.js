@@ -73,21 +73,23 @@ function countTable(text) {
 
 MODES.counts = {
   name: 'Counts and proportions', group: 'Statistical tests',
-  hint: 'A table of counts: groups across the top, outcomes down the first column (for example responders and non-responders). Counts, not percentages.',
+  hint: 'A table of counts: groups across the top, outcomes down the first column (for example responders and non-responders). Counts, not percentages. If your groups run down the rows instead, set “Groups are in” to Rows under Analysis.',
   examples: [
     { label: 'Two groups, two outcomes', set: { test: 'auto', ylab: 'Patients (%)' }, data: 'Outcome\tPlacebo\tDrug\nResponded\t12\t28\nNo response\t25\t15' },
     { label: 'Three groups', set: { test: 'auto', ylab: 'Mice (%)' }, data: 'Outcome\tWild type\tHeterozygous\tKnockout\nTumour\t10\t20\t30\nNo tumour\t25\t15\t12' }
   ],
   controls: [
     { id: 'test', label: 'Test', type: 'select', full: true, options: [['auto', 'Automatic (Fisher’s exact when a 2 × 2 table has small counts)'], ['chi', 'Chi-square test'], ['fisher', 'Fisher’s exact test (2 × 2 only)']] },
+    { id: 'gin', label: 'Groups are in', type: 'select', options: [['cols', 'Columns'], ['rows', 'Rows']] },
     { id: 'yates', label: 'Yates correction (2 × 2 chi-square)', type: 'check', full: true },
     PAL_CTRL,
     { id: 'ylab', label: 'Y-axis label', type: 'text' }
   ],
   defaults: { yates: true },
   render(text, o) {
-    const T = countTable(text);
+    let T = countTable(text);
     if (!T) return { warn: 'Paste a table of counts to begin.' };
+    if (o.gin === 'rows') T = { groups: T.outcomes, outcomes: T.groups, m: T.groups.map((_, j) => T.m.map(r => r[j])) };
     const { groups, outcomes, m } = T, R = outcomes.length, C = groups.length;
     if (R < 2 || C < 1) return { warn: 'The table needs at least two outcome rows.' };
     if (m.flat().some(v => v < 0 || !Number.isInteger(v))) return { warn: 'Counts must be whole numbers of zero or more.' };
