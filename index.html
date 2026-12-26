@@ -209,13 +209,66 @@ figure#fig{margin:0;overflow-x:auto}
   .gal{padding:12px 14px 60px}
   .gal-top{flex-direction:column-reverse;align-items:stretch;gap:10px}
   .gal-top input{width:100%}
-  .chips{margin:0 -14px;padding:2px 14px}
+  .chips{margin:0 -14px;padding:2px 14px;flex:none;width:100vw;max-width:100vw}
   .grid{grid-template-columns:1fr 1fr;gap:18px 12px}
   .fig-t .im{padding:8px;border-radius:8px}
   .gsec h2{font-size:18px}
   .resume{max-width:none}
 }
 
+/* sheet tools, data checks */
+.shtools{display:flex;gap:4px;align-items:center;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}
+.shtools::-webkit-scrollbar{display:none}
+.shtools button{flex:none;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:3px;background:var(--paper);font-size:12.5px;cursor:pointer;color:var(--ink)}
+.shtools button:hover{background:var(--well)}
+.shtools button:disabled{opacity:.4;cursor:default}
+.shtools .cref{margin-left:auto;padding-left:8px;font-size:12px;color:var(--faint);flex:none}
+.sh td.bad{background:#fff1cc;box-shadow:inset 0 -2px 0 #d4a017}
+.sh tr.hd td.bad{background:#fff1cc}
+.issues{margin:10px 0 0;border-left:3px solid #d4a017;background:var(--notebg);padding:8px 10px;font-size:13px;color:var(--note)}
+.issues p{margin:0 0 4px;font-weight:600}
+.issues ul{list-style:none;margin:0;padding:0}
+.issues li{margin:3px 0}
+.issues button{border:0;background:none;padding:0;text-align:left;color:inherit;font-size:13px;cursor:pointer;line-height:1.4}
+.issues button b{color:var(--link);font-weight:600;margin-right:4px}
+.issues button:hover b{text-decoration:underline}
+/* save and download */
+.saverow{flex-basis:100%;display:flex;gap:6px;align-items:center;margin:2px 0 0}
+.saverow label{font-size:13px;color:var(--soft)}
+.saverow input{flex:1;max-width:360px}
+.xp{max-width:860px;margin:0 auto 12px;background:#fff;border:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+.xp-doc{max-width:none;margin:0 0 16px}
+.xp .xf{display:flex;flex-direction:column;gap:3px}
+.xp label,.xp .xl{font-size:13px;color:var(--soft)}
+.xp .seg{width:max-content}
+.xp .seg button{padding:0 11px}
+.xp .xinfo{grid-column:1/-1;margin:0;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.xp .xinfo .lo{color:var(--note)}
+.xp .xinfo .b{margin-left:auto}
+/* text on the figure can be edited in place */
+.sheetpg{position:relative}
+#fig svg text{cursor:text}
+#fig svg text:hover{fill:var(--link)}
+.tip{font-size:12.5px;color:var(--faint);margin:6px 0 0}
+.ted{position:absolute;z-index:5;height:30px;min-width:120px;border:1.5px solid var(--selb);border-radius:3px;padding:0 6px;font:14px var(--sans);background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ovl{margin:14px 0 0;font-size:13px}
+.ovl p{margin:0 0 6px;color:var(--soft)}
+.ovl ul{list-style:none;margin:0;padding:0}
+.ovl li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line2)}
+.ovl li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovl li s{color:var(--faint)}
+.ovl button{border:0;background:none;color:var(--link);cursor:pointer;font-size:13px;padding:0}
+/* saved figures on the start screen */
+.mine h2{font-size:17px;font-weight:700;margin:0 0 12px}
+.mine .allh{margin:30px 0 12px}
+.mine-t{position:relative}
+.mine-t>a{display:block;color:var(--ink)}
+.mine-t>a:hover{text-decoration:none}
+.mine-t:hover .im{background:#e4e7ea}
+.mine-t .dt{display:block;font-size:13px;color:var(--soft);margin:1px 2px 0}
+.mine-t .del{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--soft);font-size:16px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}
+.mine-t:hover .del,.mine-t .del:focus-visible{opacity:1}
+@media(pointer:coarse){.mine-t .del{opacity:1}}
 /* small figure under the sheet, phone only */
 .mini{display:none}
 @media(max-width:860px){.mini{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;margin:18px 0 0;padding:10px;border:0;border-radius:10px;background:var(--well);cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}.mini-im{background:#fff;border-radius:6px;padding:8px;display:flex;justify-content:center}.mini-im svg{max-width:100%;max-height:220px;width:auto;height:auto}}
@@ -243,6 +296,10 @@ figure#fig{margin:0;overflow-x:auto}
   .sheetwrap{max-height:42dvh}
   textarea#data{height:calc(100dvh - 290px)}
   .form{grid-template-columns:1fr}
+  .xp{grid-template-columns:1fr 1fr;padding:10px}
+  .xp .xf:first-child{grid-column:1/-1}
+  .xp .xinfo .b{margin-left:0;width:100%}
+  .saverow input{max-width:none}
   .plist li{grid-template-columns:22px 70px 1fr}
   .plist .pb{grid-column:1/-1;justify-content:flex-start}
 }
@@ -266,6 +323,7 @@ figure#fig{margin:0;overflow-x:auto}
     <input type="search" id="q" placeholder="Search" aria-label="Search figure types" autocomplete="off">
   </div>
   <a class="resume" id="resume" hidden></a>
+  <section class="mine" id="mine" hidden><h2>Your figures</h2><div class="grid" id="mineGrid"></div><h2 class="allh">New figure</h2></section>
   <div id="galBody"></div>
   <p class="cat-none" id="catNone" hidden>No figure matches that search.</p>
 </div>
@@ -288,27 +346,31 @@ figure#fig{margin:0;overflow-x:auto}
         <input type="file" id="file" accept=".csv,.xlsx,.xls,.tsv,.txt,.tab,.fa,.fasta,.fas,.aln,.nwk,.newick,.tre,.tree,text/plain,text/csv" hidden>
       </div>
       <label class="sheetsel" id="sheetWrap" hidden>Workbook sheet <select id="sheet"></select></label>
-      <details class="hintd"><summary>What should my data look like?</summary><p class="hint" id="hint"></p><div class="lay" id="lay"></div></details>
-      <div id="sheetBox"><div class="sheetwrap"><table class="sh" id="sh"></table></div><p class="more" id="more" hidden></p></div>
+      <details class="hintd" id="hintd"><summary>What should my data look like?</summary><p class="hint" id="hint"></p><div class="lay" id="lay"></div></details>
+      <div id="sheetBox"><div class="shtools" id="shtools"><button type="button" data-sa="row+">Add row</button><button type="button" data-sa="col+">Add column</button><button type="button" data-sa="row-">Delete row</button><button type="button" data-sa="col-">Delete column</button><span class="cref" id="cref"></span></div><div class="sheetwrap"><table class="sh" id="sh"></table></div><p class="more" id="more" hidden></p></div>
       <textarea id="data" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Data as text" hidden></textarea>
       <p class="read" id="read" role="status"></p>
+      <div class="issues" id="issues" hidden></div>
       <div class="exs" id="exs"></div>
       <button type="button" class="mini" id="mini" hidden><span class="mini-im" id="miniIm"></span><span>See the figure</span></button>
     </div>
     <div class="pane" id="p-an" hidden><p class="paneh">Statistics</p><div class="form" id="ctlAn"></div></div>
-    <div class="pane" id="p-fmt" hidden><p class="paneh">Labels</p><div class="form" id="ctlLab"></div><div class="panesub"><p class="paneh">Appearance</p><div class="form" id="ctlLook"></div></div></div>
+    <div class="pane" id="p-fmt" hidden><p class="paneh">Labels</p><div class="form" id="ctlLab"></div><div id="ovList"></div><div class="panesub"><p class="paneh">Appearance</p><div class="form" id="ctlLook"></div></div></div>
   </aside>
   <section class="stage" id="stage">
     <div class="bar2">
-      <button type="button" class="b go" id="dSvg">Download SVG</button>
-      <button type="button" class="b" id="dPng">PNG</button>
+      <button type="button" class="b go" id="dOpen" aria-expanded="false" aria-controls="xp">Download</button>
+      <button type="button" class="b" id="saveFig">Save</button>
       <button type="button" class="b" id="addPanel">Add to panels</button>
       <button type="button" class="b" id="cancelEdit" hidden>Cancel</button>
       <span class="sp"></span><span class="st" id="msg" role="status"></span>
+      <form class="saverow" id="saveRow" hidden><label for="saveName">Name</label><input type="text" id="saveName" autocomplete="off" maxlength="80"><button type="submit" class="b go">Save</button><button type="button" class="b" id="saveNo">Cancel</button></form>
     </div>
-    <div class="sheetpg">
+    <div class="xp" id="xp" hidden></div>
+    <div class="sheetpg" id="sheetpg">
       <div class="exnote" id="exNote" hidden><span>Example data. Your figure appears here when you add your own.</span><button type="button" id="exReplace">Clear the example</button></div>
       <figure id="fig"></figure>
+      <p class="tip" id="tip" hidden>Click or tap any text on the figure to change it.</p>
       <p class="wide" id="wide" hidden>Wider than the screen. Scroll sideways, or download it.</p>
       <div class="warn" id="warn" role="alert"></div>
       <p class="capt" id="capt"></p>
@@ -327,11 +389,11 @@ figure#fig{margin:0;overflow-x:auto}
     <div class="mpctl">
       <div><label for="mpCols">Columns</label><select id="mpCols"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
       <div><label for="mpLab">Panel labels</label><select id="mpLab"><option value="A">A, B, C</option><option value="a">a, b, c</option><option value="(a)">(a), (b), (c)</option><option value="">None</option></select></div>
-      <button type="button" class="b go" id="mpSvg">Download SVG</button>
-      <button type="button" class="b" id="mpPng">PNG</button>
+      <button type="button" class="b go" id="mpOpen" aria-expanded="false" aria-controls="mpXp">Download</button>
       <button type="button" class="b" id="mpClear">Remove all</button>
       <span id="mpMsg" class="hint"></span>
     </div>
+    <div class="xp xp-doc" id="mpXp" hidden></div>
     <ol class="plist" id="plist"></ol>
     <figure id="mpFig"></figure>
   </div>
@@ -342,17 +404,21 @@ figure#fig{margin:0;overflow-x:auto}
   <div class="prose">
     <h1>Help</h1>
     <h2>Making a figure</h2>
-    <p>Choose a figure type under New figure. The list is grouped by what you want to show; next to it are the example figure, its legend and the data layout it needs. Choose “Use my data” to start with an empty sheet.</p>
+    <p>New figure shows every figure type as a picture. Filter them by kind, or search for a test or assay, such as “survival” or “IC50”. Choose one to open it with example data, then choose “Clear the example” to start on your own.</p>
     <h2>Entering data</h2>
-    <p>Click a cell in the sheet and paste from Excel or Google Sheets: the block fills from that cell. You can also type into cells, open a CSV, TSV or .xlsx file, or switch to Text to paste anything else, such as FASTA sequences or a Newick tree. The first row holds column names.</p>
+    <p>Click a cell in the sheet and paste from Excel or Google Sheets: the block fills from that cell. You can also type into cells, add or delete rows and columns, open a CSV, TSV or .xlsx file, or switch to Text to paste anything else, such as FASTA sequences or a Newick tree. The first row holds column names. “What should my data look like?” shows the layout each figure needs.</p>
+    <p>Cells that look wrong are highlighted, with a note under the sheet saying what to change, such as a unit typed after a number or “n/a” in place of an empty cell.</p>
     <h2>Analysis and format</h2>
-    <p>Each figure starts with a standard test. Change it under Analysis. Axis labels, plot style and colours are under Format. The figure, legend and statistics update as you go.</p>
+    <p>Each figure starts with a standard test. Change it under Analysis. Axis labels, plot style and colours are under Format. To change any other text, such as a group name or a legend entry, click or tap it on the figure.</p>
+    <h2>Saving</h2>
+    <p>Save keeps the figure, its data and settings under a name, in this browser. Saved figures appear at the top of New figure.</p>
     <h2>Statistics</h2>
     <p>Tests and curve fits were checked against SciPy and statsmodels on the example data. The legend states the test, the multiple-comparison correction, what the error bars show and the sample sizes.</p>
-    <h2>Exporting</h2>
-    <p>SVG keeps text and lines editable in Illustrator, Inkscape or Affinity. PNG is saved at 4× screen size, about 600 dpi at 8 cm wide.</p>
+    <h2>Downloading for a journal</h2>
+    <p>Download lets you set the width to a journal column (85 mm single, 180 mm double) and the printed text size; the figure on screen changes to match. Most journals ask for text of at least 6 to 8 pt.</p>
+    <p>SVG and PDF keep text and lines editable in Illustrator, Inkscape or Affinity. PNG and TIFF are images at 300 or 600 dpi; TIFF is what many journals ask for at submission.</p>
     <h2>Privacy</h2>
-    <p>Everything runs in your browser. Nothing you enter is uploaded. Your last data for each figure type and your panels are kept in this browser only.</p>
+    <p>Everything runs in your browser. Nothing you enter is uploaded. Your saved figures, your last data for each figure type and your panels are kept in this browser only.</p>
   </div>
 </div>
 
@@ -368,6 +434,7 @@ figure#fig{margin:0;overflow-x:auto}
 <script src="clinical.js"></script>
 <script src="more.js"></script>
 <script src="picker.js"></script>
+<script src="export.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
