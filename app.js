@@ -349,8 +349,9 @@ const clearData = () => { ov = {}; openSaved = null; $('data').value = ''; $('sh
 $('clear').addEventListener('click', clearData);
 $('exReplace').addEventListener('click', clearData);
 $('open').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', async () => {
-  const f = $('file').files[0]; if (!f) return; $('sheetWrap').hidden = true;
+$('file').addEventListener('change', () => { const f = $('file').files[0]; if (f) openDataFile(f); });
+async function openDataFile(f) {
+  $('sheetWrap').hidden = true;
   if (/\.xls$/i.test(f.name)) { msg('Old .xls files can’t be read. Save as .xlsx or CSV, or paste the cells.'); $('file').value = ''; return; }
   if (/\.xlsx$/i.test(f.name) || f.type.includes('spreadsheetml')) {
     try {
@@ -364,7 +365,16 @@ $('file').addEventListener('change', async () => {
     $('file').value = ''; return;
   }
   $('data').value = await f.text(); run(); showData(); msg(`Opened ${f.name}`); $('file').value = '';
+}
+// installed app on a computer: files opened with Benchplot (Open with…) arrive here
+if ('launchQueue' in window) window.launchQueue.setConsumer(async p => {
+  const h = p.files && p.files[0]; if (!h) return;
+  const f = await h.getFile();
+  if (!/^#\/make\//.test(location.hash)) { location.hash = '#/make/compare/new'; await new Promise(r => setTimeout(r, 200)); }
+  openDataFile(f);
 });
+// offline use: cache the app's files after the first visit
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 const fname = (ext, base = fnameBase) => (String(base).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'figure') + '.' + ext;
 const err = (e, m = msg) => m(e && e.code === 'declined' ? 'Download cancelled' : 'Couldn’t save the file here');
 $('cMeth').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('capt').textContent.replace(/^Figure\.\s*/, '')); msg('Legend copied'); } catch (e) { msg('The browser blocked copying'); } });

@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Benchplot</title>
 <meta name="description" content="Make journal figures from experimental data: paste from Excel, pick the figure, get the statistics, legend and methods text. Runs in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14V2M2 14h12' stroke='%23000' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='6' cy='9' r='1.6'/%3E%3Ccircle cx='9.5' cy='6' r='1.6'/%3E%3Ccircle cx='12.5' cy='4' r='1.6'/%3E%3C/svg%3E">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Benchplot">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{color-scheme:light;
   --ink:#222;--soft:#5f6368;--faint:#8a8f95;
@@ -13,17 +21,20 @@
   --link:#0b5cad;--sel:#dbe8f7;--selb:#0b5cad;--note:#6b4f00;--notebg:#fdf6e3;
   --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
   --serif:Georgia,"Times New Roman",Times,serif;
-  --mono:ui-monospace,Menlo,Consolas,monospace}
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+body{margin:0;padding-left:var(--sl);padding-right:var(--sr);background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--link);outline-offset:1px}
 [hidden]{display:none!important}
+button,a,.tab,.fig-t{-webkit-tap-highlight-color:transparent}
+@media (display-mode:standalone){body{overscroll-behavior-y:none}}
 
 /* top bar: one line, like an application's title bar */
-.top{position:sticky;top:0;z-index:40;height:44px;display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+.top{position:sticky;top:0;z-index:40;height:calc(44px + var(--st));display:flex;align-items:center;gap:18px;padding:var(--st) 16px 0;border-bottom:1px solid var(--line);background:var(--paper)}
 .wm{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:700;font-size:15px;letter-spacing:.01em}
 .wm:hover{text-decoration:none}
 .crumbs{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden}
@@ -274,7 +285,7 @@ figure#fig{margin:0;overflow-x:auto}
 @media(max-width:860px){.mini{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;margin:18px 0 0;padding:10px;border:0;border-radius:10px;background:var(--well);cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}.mini-im{background:#fff;border-radius:6px;padding:8px;display:flex;justify-content:center}.mini-im svg{max-width:100%;max-height:220px;width:auto;height:auto}}
 /* ---------- phone ---------- */
 @media(max-width:860px){
-  .top{padding:0 12px;gap:10px}
+  .top{padding:var(--st) 12px 0;gap:10px}
   .crumbs{display:none}
   .start{display:block;height:auto}
   .cat{border-right:0;background:var(--paper)}
@@ -284,7 +295,7 @@ figure#fig{margin:0;overflow-x:auto}
   .cat-i small{display:block;color:var(--soft);font-size:13.5px;line-height:1.35;margin-top:2px}
   .cat-i[aria-selected=true]{background:none;box-shadow:none}
   .pv{display:none}
-  .work{display:flex;flex-direction:column;height:calc(100vh - 44px);height:calc(100dvh - 44px)}
+  .work{display:flex;flex-direction:column;height:calc(100vh - 44px - var(--st));height:calc(100dvh - 44px - var(--st));padding-bottom:var(--sb)}
   .side{border-right:0;flex:1}
   .fig-tab{display:block}
   .stage{display:none}

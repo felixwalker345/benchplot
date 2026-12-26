@@ -24,3 +24,9 @@ python3 -m http.server 8000
 | `common.js`, `stats.js` | Shared drawing, parsing, curve fitting and statistics |
 | `groups.js`, `twoway.js`, `tests.js`, `research.js`, `clinical.js`, `assays.js`, `omics.js`, `more.js` | The figure types |
 | `examples.js` | Made-up example data |
+
+## Installing as an app
+
+Benchplot is a web app. On iPhone or iPad, open it in Safari and choose Share > Add to Home Screen. In Chrome or Edge on a computer, choose the install icon in the address bar. The installed app opens in its own window, works offline, and on a computer can open CSV and Excel files directly.
+
+`sw.js` caches every file for offline use. When you add a file that the page loads, add it to `FILES` in `sw.js`.
